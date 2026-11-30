@@ -202,6 +202,41 @@ body[data-theme="B"] .modal-confirm-btn{background:#3b82c6;color:#fff;border:0;b
 body[data-theme="B"] footer{color:#36506a}
 body[data-theme="B"] .photo-frame{background:#fff;border:1px solid #c4cfda;border-radius:10px;box-shadow:0 6px 16px rgba(30,90,150,.2)}
 body[data-theme="B"] .photo-frame img{border-radius:6px}
+
+/* ===== 달력 ===== */
+.cal-btn{width:100%;height:38px;margin-bottom:12px}
+.cal-card{
+  width:100%;max-width:380px;max-height:90vh;overflow-y:auto;padding:22px 16px 16px;
+  background:var(--panel);color:var(--ivory);border:1px solid var(--gold);border-radius:10px;
+  box-shadow:0 14px 40px rgba(0,0,0,.5);
+  transform:translateY(20px) scale(.95);transition:transform .3s;
+}
+body[data-theme="C"] .cal-card{background:#1b0b33}
+body[data-theme="B"] .cal-card{background:#fff}
+.modal-overlay.active .cal-card{transform:none}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-title{font-family:var(--ff);font-weight:800;font-size:1.1rem;color:var(--gold-hi)}
+.cal-nav{width:36px;height:36px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--gold-hi);font-size:1.2rem;cursor:pointer}
+.cal-nav:hover{background:var(--gold);color:var(--void)}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-week span{text-align:center;font-size:.75rem;color:var(--dim);padding:4px 0}
+.cal-week span:first-child{color:#e0475b}
+.cal-cell{
+  aspect-ratio:1;border-radius:8px;border:1px solid transparent;background:rgba(127,127,127,.12);
+  color:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font:inherit;cursor:pointer;padding:0;
+}
+.cal-cell.empty{background:none;cursor:default;pointer-events:none}
+.cal-cell .cal-d{font-size:.82rem}
+.cal-cell .cal-n{font-size:.68rem;font-weight:800;background:var(--gold);color:var(--void);border-radius:999px;padding:0 6px;line-height:1.5}
+.cal-cell.has{border-color:rgba(232,184,74,.45)}
+.cal-cell.today{outline:2px dashed var(--gold-hi);outline-offset:-2px}
+.cal-cell.sel{background:var(--gold);color:var(--void)}
+.cal-cell.sel .cal-n{background:var(--void);color:var(--gold-hi)}
+.cal-summary{margin:14px 0 8px;text-align:center;font-family:var(--ff);font-weight:700;font-size:.92rem;color:var(--gold-hi);line-height:1.6}
+.cal-list{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;margin-bottom:14px;font-size:.85rem}
+.cal-list li{display:flex;justify-content:space-between;padding:6px 10px;border-left:3px solid var(--gold);background:rgba(127,127,127,.12);cursor:pointer}
+.cal-list li b{color:var(--gold-hi)}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="하늘교 '하멘' 성전">
@@ -285,6 +320,7 @@ body[data-theme="B"] .photo-frame img{border-radius:6px}
 
   <div class="card">
     <h2>📜 실시간 하멘 모음</h2>
+    <button type="button" id="calBtn" class="save-btn cal-btn">📅 달력으로 보기</button>
     <ul class="history-list" id="historyList">
       <li class="empty-history">불러오는 중...</li>
     </ul>
@@ -301,6 +337,21 @@ body[data-theme="B"] .photo-frame img{border-radius:6px}
     <div class="modal-icon">✨</div>
     <div class="modal-body" id="modalMessage">알림 내용</div>
     <button class="modal-confirm-btn" id="modalConfirmBtn">확인</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="calOverlay">
+  <div class="cal-card">
+    <div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button type="button" class="cal-nav" id="calNext" aria-label="다음 달">›</button>
+    </div>
+    <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-summary" id="calSummary"></div>
+    <ul class="cal-list" id="calList"></ul>
+    <button type="button" class="modal-confirm-btn" id="calClose">닫기</button>
   </div>
 </div>
 
@@ -370,6 +421,7 @@ const daysCountEl=document.getElementById('daysCount');
 const modalOverlay=document.getElementById('modalOverlay');
 const modalMessage=document.getElementById('modalMessage');
 const modalConfirmBtn=document.getElementById('modalConfirmBtn');
+const calOverlay=document.getElementById('calOverlay');
 
 let currentNickname=localStorage.getItem('sky_nickname')||'';
 let lastClickTime=parseInt(localStorage.getItem('sky_last_click_time'))||0;
@@ -392,11 +444,13 @@ function initPage(){
       historyList.innerHTML='<li class="empty-history">아직 등록된 하멘이 없습니다.<br>첫 번째 기도를 올려보세요!</li>';
       moreBtn.style.display='none';
       cachedList=[];
+      if(calOverlay.classList.contains('active'))renderCalendar();
       return;
     }
     cachedList=Object.values(data).reverse();
     totalCountEl.textContent=cachedList.length;
     renderHistoryList();
+    if(calOverlay.classList.contains('active'))renderCalendar();
   });
 }
 
@@ -531,6 +585,75 @@ function formatDate(date){
   const ss=String(kstDate.getSeconds()).padStart(2,'0');
   return `${yyyy}년 ${mm}월 ${dd}일 ${hh}:${mi}:${ss}`;
 }
+
+/* ===== 달력 ===== */
+const calGrid=document.getElementById('calGrid');
+const calTitle=document.getElementById('calTitle');
+const calSummary=document.getElementById('calSummary');
+const calList=document.getElementById('calList');
+let calYear=0,calMonth=0,calSelected=null;
+
+const pad2=n=>String(n).padStart(2,'0');
+function dateKey(item){
+  const m=/(\d{4})년\s*(\d{2})월\s*(\d{2})일/.exec((item&&item.timestamp)||'');
+  return m?`${m[1]}-${m[2]}-${m[3]}`:null;
+}
+function getDayCounts(){
+  const c={};
+  cachedList.forEach(i=>{const k=dateKey(i);if(k)c[k]=(c[k]||0)+1});
+  return c;
+}
+function renderCalendar(){
+  const counts=getDayCounts();
+  const todayKey=dateKey({timestamp:formatDate(new Date())});
+  const y=calYear,m=calMonth;
+  calTitle.textContent=`${y}년 ${m+1}월`;
+  const firstDow=new Date(y,m,1).getDay();
+  const lastDate=new Date(y,m+1,0).getDate();
+  let html='',monthTotal=0,listHtml='';
+  for(let i=0;i<firstDow;i++)html+='<div class="cal-cell empty"></div>';
+  for(let d=1;d<=lastDate;d++){
+    const key=`${y}-${pad2(m+1)}-${pad2(d)}`;
+    const n=counts[key]||0;
+    monthTotal+=n;
+    html+=`<button type="button" class="cal-cell${n?' has':''}${key===todayKey?' today':''}${key===calSelected?' sel':''}" data-key="${key}"><span class="cal-d">${d}</span>${n?`<span class="cal-n">${n}</span>`:''}</button>`;
+    if(n)listHtml+=`<li data-key="${key}"><span>${m+1}월 ${d}일</span><b>${n}개</b></li>`;
+  }
+  calGrid.innerHTML=html;
+  calList.innerHTML=listHtml||'<li style="cursor:default;border-left-color:transparent">이 달에는 아직 기도가 없습니다.</li>';
+  if(calSelected){
+    const [sy,sm,sd]=calSelected.split('-').map(Number);
+    calSummary.textContent=`${sm}월 ${sd}일에 ${counts[calSelected]||0}개의 기도가 달렸습니다.`;
+  }else{
+    calSummary.textContent=`${m+1}월에는 총 ${monthTotal}개의 기도가 달렸습니다.`;
+  }
+}
+function openCalendar(){
+  const t=dateKey({timestamp:formatDate(new Date())}).split('-').map(Number);
+  calYear=t[0];calMonth=t[1]-1;calSelected=null;
+  renderCalendar();
+  calOverlay.classList.add('active');
+}
+function moveMonth(delta){
+  calMonth+=delta;
+  if(calMonth<0){calMonth=11;calYear--}
+  if(calMonth>11){calMonth=0;calYear++}
+  calSelected=null;
+  renderCalendar();
+}
+function pickDay(e){
+  const el=e.target.closest('[data-key]');
+  if(!el)return;
+  calSelected=el.dataset.key;
+  renderCalendar();
+}
+document.getElementById('calBtn').addEventListener('click',openCalendar);
+document.getElementById('calPrev').addEventListener('click',()=>moveMonth(-1));
+document.getElementById('calNext').addEventListener('click',()=>moveMonth(1));
+document.getElementById('calClose').addEventListener('click',()=>calOverlay.classList.remove('active'));
+calOverlay.addEventListener('click',e=>{if(e.target===calOverlay)calOverlay.classList.remove('active')});
+calGrid.addEventListener('click',pickDay);
+calList.addEventListener('click',pickDay);
 
 function escapeHtml(str){
   return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
