@@ -237,6 +237,14 @@ body[data-theme="B"] .cal-card{background:#fff}
 .cal-list{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;margin-bottom:14px;font-size:.85rem}
 .cal-list li{display:flex;justify-content:space-between;padding:6px 10px;border-left:3px solid var(--gold);background:rgba(127,127,127,.12);cursor:pointer}
 .cal-list li b{color:var(--gold-hi)}
+.cal-list li .rk{display:inline-block;min-width:2.4em}
+.cal-prayers{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;margin-bottom:12px}
+.cal-prayers:empty{display:none}
+.cal-prayers li{padding:8px 10px;border-left:3px solid var(--gold-hi);background:rgba(127,127,127,.12);font-size:.85rem;line-height:1.5}
+.cal-prayers .pn{font-family:var(--ff);font-weight:700;color:var(--gold-hi)}
+.cal-prayers .pt{font-size:.7rem;color:var(--dim);margin-left:6px}
+.cal-prayers .pp{margin-top:2px;word-break:break-all;white-space:pre-wrap}
+.cal-list-title{text-align:center;font-family:var(--ff);font-size:.8rem;color:var(--dim);margin-bottom:6px}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="하늘교 '하멘' 성전">
@@ -350,6 +358,8 @@ body[data-theme="B"] .cal-card{background:#fff}
     <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-summary" id="calSummary"></div>
+    <ul class="cal-prayers" id="calPrayers"></ul>
+    <div class="cal-list-title" id="calListTitle"></div>
     <ul class="cal-list" id="calList"></ul>
     <button type="button" class="modal-confirm-btn" id="calClose">닫기</button>
   </div>
@@ -591,6 +601,8 @@ const calGrid=document.getElementById('calGrid');
 const calTitle=document.getElementById('calTitle');
 const calSummary=document.getElementById('calSummary');
 const calList=document.getElementById('calList');
+const calPrayers=document.getElementById('calPrayers');
+const calListTitle=document.getElementById('calListTitle');
 let calYear=0,calMonth=0,calSelected=null;
 
 const pad2=n=>String(n).padStart(2,'0');
@@ -610,22 +622,32 @@ function renderCalendar(){
   calTitle.textContent=`${y}년 ${m+1}월`;
   const firstDow=new Date(y,m,1).getDay();
   const lastDate=new Date(y,m+1,0).getDate();
-  let html='',monthTotal=0,listHtml='';
+  let html='',monthTotal=0;const rank=[];
   for(let i=0;i<firstDow;i++)html+='<div class="cal-cell empty"></div>';
   for(let d=1;d<=lastDate;d++){
     const key=`${y}-${pad2(m+1)}-${pad2(d)}`;
     const n=counts[key]||0;
     monthTotal+=n;
     html+=`<button type="button" class="cal-cell${n?' has':''}${key===todayKey?' today':''}${key===calSelected?' sel':''}" data-key="${key}"><span class="cal-d">${d}</span>${n?`<span class="cal-n">${n}</span>`:''}</button>`;
-    if(n)listHtml+=`<li data-key="${key}"><span>${m+1}월 ${d}일</span><b>${n}개</b></li>`;
+    if(n)rank.push({key,d,n});
   }
   calGrid.innerHTML=html;
-  calList.innerHTML=listHtml||'<li style="cursor:default;border-left-color:transparent">이 달에는 아직 기도가 없습니다.</li>';
+  rank.sort((a,b)=>b.n-a.n||a.d-b.d);
+  const medals=['🥇','🥈','🥉'];
+  calListTitle.textContent=rank.length?`${m+1}월 기도 많은 날 순위`:'';
+  calList.innerHTML=rank.map((r,i)=>`<li data-key="${r.key}"><span><span class="rk">${medals[i]||(i+1)+'위'}</span>${m+1}월 ${r.d}일</span><b>${r.n}개</b></li>`).join('')
+    ||'<li style="cursor:default;border-left-color:transparent">이 달에는 아직 기도가 없습니다.</li>';
   if(calSelected){
     const [sy,sm,sd]=calSelected.split('-').map(Number);
-    calSummary.textContent=`${sm}월 ${sd}일에 ${counts[calSelected]||0}개의 기도가 달렸습니다.`;
+    const dayItems=cachedList.filter(i=>dateKey(i)===calSelected);
+    calSummary.textContent=`${sm}월 ${sd}일에 ${dayItems.length}개의 기도가 달렸습니다.`;
+    calPrayers.innerHTML=dayItems.map(i=>{
+      const tm=/(\d{2}:\d{2}:\d{2})/.exec(i.timestamp||'');
+      return `<li><span class="pn">${escapeHtml(i.nickname)}</span><span class="pt">${tm?tm[1]:''}</span><div class="pp">${escapeHtml(i.prayer)}</div></li>`;
+    }).join('');
   }else{
     calSummary.textContent=`${m+1}월에는 총 ${monthTotal}개의 기도가 달렸습니다.`;
+    calPrayers.innerHTML='';
   }
 }
 function openCalendar(){
