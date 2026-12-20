@@ -245,6 +245,60 @@ body[data-theme="B"] .cal-card{background:#fff}
 .cal-prayers .pt{font-size:.7rem;color:var(--dim);margin-left:6px}
 .cal-prayers .pp{margin-top:2px;word-break:break-all;white-space:pre-wrap}
 .cal-list-title{text-align:center;font-family:var(--ff);font-size:.8rem;color:var(--dim);margin-bottom:6px}
+
+/* ===== 🎄 크리스마스 ===== */
+.xmas-lights,.xmas-ground,.sleigh,.hat,.xmas-banner{display:none}
+
+/* 눈 (전 테마 공통) */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.flake{position:absolute;top:-24px;color:var(--flake,#fff);opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px var(--flake-glow,rgba(255,255,255,.6))}
+@keyframes fall{to{transform:translate3d(var(--dx,30px),112vh,0) rotate(360deg)}}
+body[data-theme="C"]{--flake:#ffe9a8;--flake-glow:rgba(232,184,74,.8)}
+body[data-theme="B"]{--flake-glow:rgba(60,130,200,.7)}
+
+/* 전구 줄 (전 테마 공통, 선 색만 다름) */
+.xmas-lights{display:flex;justify-content:space-around;position:fixed;top:0;left:0;right:0;height:40px;pointer-events:none;z-index:60}
+.xmas-lights::before{content:"";position:absolute;left:-3%;right:-3%;top:-18px;height:34px;border-bottom:2px solid rgba(0,0,0,.55);border-radius:50%}
+body[data-theme="C"] .xmas-lights::before{border-color:rgba(232,184,74,.6)}
+body[data-theme="A"] .xmas-lights::before{border-color:#cdb8a9}
+body[data-theme="B"] .xmas-lights::before{border-color:#2d5a3a}
+.bulb{width:10px;height:15px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;background:currentColor;box-shadow:0 0 9px 3px currentColor;animation:twinkle 1.8s ease-in-out infinite}
+.bulb:nth-child(4n+1){color:#ff4d5e}
+.bulb:nth-child(4n+2){color:#ffd45a;animation-delay:.4s}
+.bulb:nth-child(4n+3){color:#4fd37a;animation-delay:.8s}
+.bulb:nth-child(4n){color:#5ab8ff;animation-delay:1.2s}
+@keyframes twinkle{50%{opacity:.35;box-shadow:0 0 3px 1px currentColor}}
+
+/* 산타 모자 (하멘 버튼 위, 전 테마 공통) */
+body[data-theme] .altar svg.hat{display:block;position:absolute;inset:auto;top:-64px;left:50%;width:104px;height:auto;margin-left:-72px;transform:rotate(-12deg);transform-origin:50% 100%;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+body[data-theme="A"] .altar,body[data-theme="B"] .altar{margin-top:50px}
+
+/* 배너 */
+.xmas-banner{font-family:var(--ff);font-weight:800;font-size:.9rem;padding:5px 18px}
+body[data-theme="C"] .xmas-banner{display:block;color:var(--gold-hi);letter-spacing:.25em;border:1px solid rgba(232,184,74,.5);background:linear-gradient(90deg,transparent,rgba(122,18,49,.6),transparent)}
+body[data-theme="A"] .xmas-banner{display:block;background:#c0392b;color:#fff;border:3px dashed #fff;border-radius:999px;font-family:'Jua',sans-serif;font-weight:400;transform:rotate(-2deg)}
+body[data-theme="B"] .xmas-banner{display:block;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:999px;box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+
+/* ── C 신전: 금빛 종/트리 장식 + 붉은 광채 ── */
+body[data-theme="C"] .card::before,body[data-theme="C"] .card::after{position:absolute;top:-14px;font-size:1.2rem;line-height:1;background:var(--void);padding:0 5px;z-index:1}
+body[data-theme="C"] .card::before{content:"🔔";left:16px}
+body[data-theme="C"] .card::after{content:"🎄";right:16px}
+body[data-theme="C"] .church-title{filter:drop-shadow(0 0 8px rgba(224,71,91,.45))}
+
+/* ── A 갈색 포스터: 카드 위 눈 쌓임 + 사탕지팡이 구분선 ── */
+body[data-theme="A"] .card::before{content:"";position:absolute;left:8px;right:8px;top:-9px;height:12px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
+  background:radial-gradient(circle at 11px 9px,#fff 8px,transparent 9px) 0 0/22px 12px repeat-x,linear-gradient(#fff,#fff) 0 6px/100% 6px no-repeat;border-radius:8px 8px 0 0}
+body[data-theme="A"] .divider{height:8px;border-radius:4px;background:repeating-linear-gradient(45deg,#c0392b 0 8px,#fff 8px 16px)}
+body[data-theme="A"] .divider::before,body[data-theme="A"] .divider::after{display:none}
+
+/* ── B 푸른 하늘: 눈 덮인 하늘 + 눈쌓인 언덕 + 날아가는 산타 썰매 ── */
+body[data-theme="B"]{background:radial-gradient(ellipse 55% 14% at 8% 58%,#fff,transparent 72%),radial-gradient(ellipse 45% 12% at 95% 78%,rgba(255,255,255,.95),transparent 72%),linear-gradient(180deg,#3a74b8 0%,#9cc7e8 45%,#eef6fc 100%);background-attachment:fixed}
+body[data-theme="B"] .container{position:relative;z-index:1}
+body[data-theme="B"] .xmas-ground{display:flex;justify-content:space-between;align-items:flex-end;position:fixed;left:0;right:0;bottom:0;height:64px;padding:0 4%;font-size:2.1rem;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 38% 100% at 15% 100%,#fff 62%,transparent 63%),radial-gradient(ellipse 45% 100% at 55% 100%,#f3f9ff 62%,transparent 63%),radial-gradient(ellipse 40% 100% at 92% 100%,#fff 62%,transparent 63%)}
+body[data-theme="B"] .sleigh{display:block;position:fixed;top:12%;left:0;font-size:2.2rem;white-space:nowrap;pointer-events:none;z-index:3;animation:fly 26s linear infinite}
+.sleigh span{display:inline-block;transform:scaleX(-1)}
+@keyframes fly{from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 40px))}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="하늘교 '하멘' 성전">
@@ -255,6 +309,10 @@ body[data-theme="B"] .cal-card{background:#fff}
 </head>
 <body data-theme="C">
 <script>try{var _t=localStorage.getItem('sky_theme');if(_t==='A'||_t==='B'||_t==='C')document.body.dataset.theme=_t}catch(e){}</script>
+<div class="snow" id="snow"></div>
+<div class="xmas-lights" id="xmasLights"></div>
+<div class="sleigh"><span>🦌🦌🛷</span></div>
+<div class="xmas-ground"><span>🎄</span><span>⛄</span><span>🎄</span><span>⛄</span><span>🎄</span></div>
 <div class="container">
 
   <div class="theme-switch" role="group" aria-label="모드 선택">
@@ -269,6 +327,7 @@ body[data-theme="B"] .cal-card{background:#fff}
       <span class="eye">☁️</span>
     </div>
     <div class="top-badge">📻 SPOON RADIO DJ 하늘 공식 하늘교</div>
+    <div class="xmas-banner">🎄 메리 크리스마스, 하멘! 🎄</div>
     <h1 class="church-title">하늘교 '하멘' 성전</h1>
     <div class="divider"></div>
     <p class="verse">
@@ -316,6 +375,7 @@ body[data-theme="B"] .cal-card{background:#fff}
         </g>
       </svg>
       <button class="circle-hamen-btn" id="hamenBtn">
+        <svg class="hat" viewBox="0 0 100 70" aria-hidden="true"><path d="M10 60 Q20 5 70 8 Q60 25 90 60 Z" fill="#d7263d"/><rect x="5" y="54" width="90" height="16" rx="8" fill="#fff"/><circle cx="72" cy="8" r="9" fill="#fff"/></svg>
         <span class="hands-icon">🙏</span>
         <span class="btn-main-text">하멘</span>
         <span class="btn-sub-text">클릭하여 기도 바치기</span>
@@ -336,7 +396,7 @@ body[data-theme="B"] .cal-card{background:#fff}
   </div>
 
   <footer>
-    © 하늘교 성전 — DJ 하늘님의 축복이 가득하길 ~
+    © 하늘교 성전 — DJ 하늘님의 축복이 가득하길 ~<br>🎁 메리 크리스마스 &amp; 해피 뉴이어 🎁
   </footer>
 </div>
 
@@ -371,6 +431,7 @@ body[data-theme="B"] .cal-card{background:#fff}
   const btns=document.querySelectorAll('[data-theme-btn]');
   function setTheme(t){
     document.body.dataset.theme=t;
+    const eye=document.querySelector('.halo .eye');if(eye)eye.textContent=(t==='C'?'🎄':'☁️');
     btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeBtn===t)));
     try{localStorage.setItem('sky_theme',t)}catch(e){}
   }
@@ -380,6 +441,29 @@ body[data-theme="B"] .cal-card{background:#fff}
 </script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+/* 🎄 크리스마스: 전구 줄 + 눈 */
+(function(){
+  const L=document.getElementById('xmasLights');
+  const n=Math.max(12,Math.round(innerWidth/48));
+  for(let i=0;i<n;i++){
+    const b=document.createElement('span');b.className='bulb';
+    b.style.marginTop=(2+12*Math.sin(Math.PI*i/(n-1)))+'px';
+    L.appendChild(b);
+  }
+  const S=document.getElementById('snow'),ch=['❄','❅','❆','•'];
+  for(let i=0;i<36;i++){
+    const f=document.createElement('span');
+    f.className='flake';f.textContent=ch[i%ch.length];
+    f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(10+Math.random()*16)+'px';
+    f.style.animationDuration=(8+Math.random()*10)+'s';
+    f.style.animationDelay=(-Math.random()*18)+'s';
+    f.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    S.appendChild(f);
+  }
+})();
+</script>
 <script>
 /* 장식 SVG 생성 */
 (function(){
