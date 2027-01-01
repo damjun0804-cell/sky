@@ -246,6 +246,32 @@ body[data-theme="B"] .cal-card{background:#fff}
 .cal-prayers .pp{margin-top:2px;word-break:break-all;white-space:pre-wrap}
 .cal-list-title{text-align:center;font-family:var(--ff);font-size:.8rem;color:var(--dim);margin-bottom:6px}
 
+
+/* ===== 대표 사진 강조 ===== */
+.tablet-grid,.tablet .tablet-grid{grid-template-columns:1fr;gap:22px}
+.tablet .photo-frame{width:100%;padding:8px;cursor:zoom-in;font:inherit}
+.tablet .photo-frame img{transition:filter .2s}
+.tablet .photo-frame:hover img{filter:brightness(1.08)}
+.tablet .photo-frame:focus-visible{outline:3px solid var(--gold-hi);outline-offset:8px}
+.tablet-text h2{text-align:center}
+.tablet-text ul{width:fit-content;margin:0 auto}
+.photo-zoom{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:16px;background:rgba(0,0,0,.92);cursor:zoom-out}
+.photo-zoom[open]{display:grid;place-items:center}
+.photo-zoom img{max-width:100%;max-height:calc(100vh - 32px);object-fit:contain}
+
+/* ===== 성화: 사진을 헤더 디자인 요소로 ===== */
+body{overflow-x:clip}
+body[data-theme] header .halo{display:grid;width:min(78%,320px);height:auto;margin:28px 0 0;isolation:isolate}
+header .halo svg{inset:auto;left:50%;top:44%;width:170%;height:auto;aspect-ratio:1;translate:-50% -50%;z-index:-1;pointer-events:none;transition:opacity .4s,filter .4s}
+header .halo .shrine{display:block;width:100%;aspect-ratio:3/4;padding:7px;cursor:zoom-in;background:var(--void);border:2px solid var(--gold);border-radius:999px 999px 12px 12px;box-shadow:0 0 0 5px var(--void),0 0 0 6px var(--gold),0 0 46px rgba(232,184,74,.4);overflow:hidden;transition:box-shadow .4s}
+.shrine img{width:100%;height:100%;object-fit:cover;display:block;border-radius:999px 999px 6px 6px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.shrine:focus-visible{outline:3px solid var(--gold-hi);outline-offset:10px}
+header .halo .eye{position:absolute;top:-24px;font-size:2.4rem;pointer-events:none}
+header .halo + .top-badge{position:relative;margin-top:-26px;background:var(--void);color:var(--gold-hi);border:1px solid var(--gold)}
+body[data-theme="B"] header .halo svg,body[data-theme="A"] header .halo svg{display:block;opacity:.35}
+header .halo.blessed svg{opacity:1;filter:drop-shadow(0 0 8px var(--gold-hi))}
+header .halo.blessed .shrine{box-shadow:0 0 0 5px var(--void),0 0 0 6px var(--gold-hi),0 0 80px var(--gold)}
+.tablet-text h2{text-align:center}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="하늘교 '하멘' 성전">
@@ -267,7 +293,8 @@ body[data-theme="B"] .cal-card{background:#fff}
   <header>
     <div class="halo">
       <svg id="haloSvg" viewBox="-100 -100 200 200"></svg>
-      <span class="eye">☁️</span>
+      <button type="button" class="shrine" aria-label="사진 크게 보기" onclick="document.getElementById('photoZoom').showModal()"><img src="https://raw.githubusercontent.com/damjun0804-cell/sky/main/KakaoTalk_20260224_201920857.jpg" alt="하늘교"></button>
+      
     </div>
     <div class="top-badge">📻 SPOON RADIO DJ 하늘 공식 하늘교</div>
     <h1 class="church-title">하늘교 '하멘' 성전</h1>
@@ -278,9 +305,10 @@ body[data-theme="B"] .cal-card{background:#fff}
     </p>
     <div class="day-counter-badge">✨ <span id="daysCount">0</span>일째 되는 하늘교</div>
   </header>
+
   <div class="card tablet">
     <div class="tablet-grid">
-      <div class="photo-frame"><img src="https://raw.githubusercontent.com/damjun0804-cell/sky/main/KakaoTalk_20260224_201920857.jpg" alt="하늘교" loading="lazy"></div>
+      
       <div class="tablet-text"><h2>하늘의 말씀</h2><ul><li>1. 인내로 어려움을 극복하며 성장하라.</li><li>2. 사랑과 헌신으로 세상을 아름답게 만들어라.</li><li>3. 하늘의 가르침을 실천하여 더 나은 사람이 되어라.</li><li>4. 이해로 서로를 존중하며 아름다운 세상을 만들어라.</li></ul></div>
     </div>
   </div>
@@ -691,7 +719,7 @@ function escapeHtml(str){
   let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
   const card=document.createElement('div');card.className='card';card.style.padding='12px';
   card.innerHTML='<h2>🏮 하늘섬 성전</h2><div id="isle" style="height:340px;touch-action:pan-y;cursor:grab"></div><p style="text-align:center;font-size:.85rem;color:var(--dim);word-break:break-all">옆으로 끌어서 돌려보세요. 이번 달 기도가 풍등으로 떠올라요. 누르면 크게 읽을 수 있어요.</p>';
-  document.getElementById('altarCard').before(card);
+  document.getElementById('altarCard').after(card);
   const box=card.querySelector('#isle');box.appendChild(R.domElement);
   R.setPixelRatio(Math.min(devicePixelRatio,2));
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);
@@ -833,5 +861,7 @@ body:not([data-theme="C"]) #sky{opacity:.3}
     const s=[...stars].sort((a,b)=>d(a)-d(b))[0];if(s&&d(s)<24)$('starText').textContent=`⭐ ${s.item.nickname}: ${s.item.prayer}`};
 })();
 </script>
+<dialog class="photo-zoom" id="photoZoom" onclick="this.close()"><img src="https://raw.githubusercontent.com/damjun0804-cell/sky/main/KakaoTalk_20260224_201920857.jpg" alt="하늘교 사진 크게 보기"></dialog>
+<script>document.getElementById('hamenBtn').addEventListener('click',function(){var h=document.querySelector('header .halo');h.classList.add('blessed');setTimeout(function(){h.classList.remove('blessed')},1800)});</script>
 </body>
 </html>
